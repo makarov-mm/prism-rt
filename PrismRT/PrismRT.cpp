@@ -516,11 +516,11 @@ std::vector<uint32_t> loadSpirv(std::string_view name) {
         std::ifstream file(std::string(prefix) + std::string(name), std::ios::binary | std::ios::ate);
         if (!file) continue;
         const std::streamsize size = file.tellg();
-        if (size <= 0 || size % 4 != 0) fatal(std::format("{} is not a SPIR-V module", name));
+        if (size < 20 || size % 4 != 0) fatal(std::format("{} is not a SPIR-V module", name));
         std::vector<uint32_t> words(static_cast<size_t>(size) / 4);
         file.seekg(0);
         file.read(reinterpret_cast<char*>(words.data()), size);
-        if (words[0] != 0x07230203u) fatal(std::format("{} is not a SPIR-V module", name));
+        if (!file || words[0] != 0x07230203u) fatal(std::format("{} is not a SPIR-V module", name));
         return words;
     }
     fatal(std::format("cannot find {}\nRun compile_shaders.bat first (needs glslc from the Vulkan SDK).",
